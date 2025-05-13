@@ -6,9 +6,13 @@ A second change.
 
 ## Getting started
 
+we changed something. 
+hello sailor!
+Newest edit!! 
+
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Already a pro? No. Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
 ## Add your files
 
@@ -27,6 +31,7 @@ git push -uf origin main
 - [ ] [Set up project integrations](https://gitlab.uni-trier.de/geoinformatics/remote-sensing-applications/ss-2025/rsa03/-/settings/integrations)
 
 ## Collaborate with your team
+ lets try some more changes 
 
 - [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
 - [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
