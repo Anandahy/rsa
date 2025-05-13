@@ -6,6 +6,7 @@
 
 we changed something. 
 hello sailor!
+Newest edit!! 
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
@@ -28,6 +29,7 @@ git push -uf origin main
 - [ ] [Set up project integrations](https://gitlab.uni-trier.de/geoinformatics/remote-sensing-applications/ss-2025/rsa03/-/settings/integrations)
 
 ## Collaborate with your team
+ lets try some more changes 
 
 - [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
 - [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
