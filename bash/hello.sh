@@ -1,3 +1,6 @@
 #!/usr/bin/bash
 
-echo "Hello World!"
+#echo $#
+name=$1
+echo "Hello $name!"
+#echo 'Hello $name!'
