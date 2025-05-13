@@ -1,4 +1,6 @@
 #!/bin/bash
 
-# Print Hello, World!
-echo "Hello, Sailor!"
+#echo $#
+name=$1
+echo "Hello $name!"
+#echo 'Hello $name!'
