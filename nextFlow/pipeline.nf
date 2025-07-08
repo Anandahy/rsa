@@ -1,95 +1,73 @@
-#!usr/bin/env nextFlow
+#!usr/bin/env nextflow
+nextflow.enable.dsl=2
 
-process unzip{
-
-    input: 
-        path zipfile
-    
-    output: 
-    path '*.SAFE'
-
-    script:
-    """
-    unzip '$zipfile'
-    """
-}
-
-
-process translate_blue {
-
-    input: 
-        path safe
-    
-    output: 
-    path 'blue.tif'
-
-    script:
-    """
-    BLUE=`find -L '$safe' -name '*B02*.jp2'`
-    gdal_translate -tr 20 20 -r 'average' \$BLUE blue.tif
-    """
-
-}
-
-
-process translate_red{
-
-    input: 
-        path safe
-    
-    output: 
-    path 'red.tif'
-
-    script:
-    """
-    RED=`find -L '$safe' -name '*B04*.jp2'`
-    gdal_translate -tr 20 20 -r 'average' \$RED red.tif
-    """
-
-}
-
-process translate_green{
-
-    input: 
-        path safe
-    
-    output: 
-    path 'green.tif'
-
-    script:
-    """
-    GREEN=`find -L '$safe' -name '*B03*.jp2'`
-    gdal_translate -tr 20 20 -r 'average' \$GREEN green.tif
-    """
-
-}
-
-process translate_IR2{
-
-    input: 
-        path safe
-    
-    output: 
-    path 'IR2.tif'
-
-    script:
-    """
-    IR2=`find -L '$safe' -name '*B08*.jp2'`
-    gdal_translate -tr 20 20 -r 'average' \$IR2 IR2.tif
-    """
-
-}
- 
-
-
+include{ unzip } from './modules/s2processing.nf'
+include{ translate_blue } from './modules/s2processing.nf'
+include{ translate_green } from './modules/s2processing.nf'
+include{ translate_red } from './modules/s2processing.nf'
+include{ translate_nir2 } from './modules/s2processing.nf'
+include{ emit_nir; emit_re1; emit_re2; emit_re3 } from './modules/s2processing.nf'
+include{ emit_swir1; emit_swir2 } from './modules/s2processing.nf'
+include{ rescale } from './modules/s2processing.nf'
+include{ ndvi } from './modules/s2processing.nf'
+include{ mask_ndvi } from './modules/s2processing.nf'
+include{ layerstack } from './modules/s2processing.nf'
+include{ composite } from './modules/s2processing.nf'
+include{ generate_parameters } from './modules/s2processing.nf'
+include{ split_parameters } from './modules/s2processing.nf'
+include{ simulate_rtm } from './modules/s2processing.nf'
+include{ resample_simulation } from './modules/s2processing.nf'
+include{ merge_simulations } from './modules/s2processing.nf'
+include{ invert_rtm } from './modules/s2processing.nf'
 
 workflow {
-    s2_files= Channel.fromPath(params.input.s2)
 
-    unzip(s2_files)
-    translate_blue
-    translate_green
-    translate_red
-    translate_IR2 
+    s2_files = Channel.fromPath(params.input.s2)
+    | map { [ it, it.baseName ] }
+    //| view
+
+    allbands = unzip(s2_files)
+    | (translate_blue & translate_green & translate_red & translate_nir2 & emit_re1 & emit_re2 & emit_re3 & emit_nir & emit_swir1 & emit_swir2)
+    | mix
+    | rescale
+
+    composites = allbands
+    | filter { tuple -> tuple[0].name.contains('red') || tuple[0].name.contains('nir2') }
+    | groupTuple(by: 1)
+    | ndvi
+    | mix(allbands)
+    | groupTuple(by: 1)
+    | layerstack
+    | map { [ it[0], it[1], it[1].substring(38, 44) ] } // Extract ID from filename
+    | groupTuple(by: 2)
+    | composite
+    //| view
+
+    parameters = generate_parameters()
+
+    spectral_response = Channel.fromPath(params.input.spectral_response)
+
+    simulation = parameters
+    | split_parameters
+    | flatten
+    | simulate_rtm
+    | combine(spectral_response)
+    | resample_simulation
+    | collect
+    | merge_simulations
+    | combine(parameters)
+    | combine(composites)
+    //| invert_rtm
+    | view
+
+    composites 
+    | map {[it[0], "reflectance"]}
+    | mix (
+        simulation
+        |map {[it[0], "simulation"]}
+    )
+    | groupTuple(by: 1)
+    |mosaic
+    |view
 
 }
