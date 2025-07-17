@@ -18,6 +18,8 @@ process unzip{
 
 process translate_blue {
 
+    label 'gdal'
+
     input: 
         tuple path (safe), val(ID)
     
@@ -35,6 +37,7 @@ process translate_blue {
 
 process translate_red{
 
+    label 'gdal'
     input: 
         tuple path (safe), val(ID)
     
@@ -51,6 +54,8 @@ process translate_red{
 
 process translate_green{
 
+    label 'gdal'
+
     input: 
         tuple path (safe), val(ID)
     
@@ -66,13 +71,15 @@ process translate_green{
 }
 
 
-process translate_ir2{
+process translate_nir2{
+
+    label 'gdal'
 
     input: 
         tuple path (safe), val(ID)
     
     output: 
-         tuple path ('ir2.tif'), val(ID)
+         tuple path ('nir2.tif'), val(ID)
 
     script:
     """
@@ -83,6 +90,8 @@ process translate_ir2{
 }
 
 process emit_re1 {
+
+    label 'gdal'
 
     input:
         tuple path(safe), val(ID)
@@ -101,6 +110,8 @@ process emit_re1 {
 
 process emit_re2 {
 
+    label 'gdal'
+
     input:
         tuple path(safe), val(ID)
     output:
@@ -117,6 +128,8 @@ process emit_re2 {
 
 process emit_re3 {
 
+    label 'gdal'
+
     input:
         tuple path(safe), val(ID)
     output:
@@ -131,12 +144,12 @@ process emit_re3 {
 }
 
 
-process emit_ir1 {
+process emit_nir1 {
 
     input:
         tuple path(safe), val(ID)
     output:
-        tuple path('ir1.tif'), val(ID)
+        tuple path('nir1.tif'), val(ID)
 
     script:
     """
@@ -178,17 +191,21 @@ process emit_swir2 {
 
 process ndvi {
 
+    label 'gdal'
+
     input: 
         tuple path(rednirfiles), val(ID)
     output:
         tuple path('ndvi.tif'), val(ID)
     script:
     """
-    gdal_calc.py -A ir2* -B red* --calc '(A-B)/(A+B)*10000' --outfile ndvi.tif
+    gdal_calc.py -A nir2*.tif -B red*.tif --calc '(A-B)/(A+B)*10000' --outfile ndvi.tif
     """
 }
 
 process maskndvi {
+
+    label 'gdal'
 
     input: 
         tuple path(ndvi), val(ID)
@@ -200,8 +217,23 @@ process maskndvi {
     """
 }
 
+process warp {
+
+    label 'gdal'
+
+    input: 
+        tuple path(singleband), val(ID)
+    output:
+        tuple path('*-warped.tif'), val(ID)
+    script:
+    """
+    gdalwarp -ot Int16 -r cubic -tr 20 20 -t_srs $params.srs '$singleband' '$singleband' -warped.tif 
+    """
+}
 
 process rescale {
+
+    label 'gdal'
 
     input: 
         tuple path(singleband), val(ID)
@@ -209,11 +241,12 @@ process rescale {
         tuple path('*rescale.tif'), val(ID)
     script:
     """
-    gdal_calc.py --calc 'A-1000' -A '$singleband' --outfile '$singleband'-rescale.tif --allBands A --type Int16
+    gdal_calc --calc 'A.astype(numpy.float64)-1000' -A {$singleband} --outfile ${singleband} -rescale.tif --allBands A --type Int16
     """
 }
 
 process composite {
+    label 'binary'
 
     input:
         tuple path(allfiles), val(ID), val(tile)
@@ -228,7 +261,11 @@ process composite {
 }
 
 process mosaic {
-    publishDir "${params.output}", mode: 'copy'
+
+    label 'gdal'
+
+    publishDir "$params.output", mode: 'copy'
+
     input:
         tuple path(alltiles), val(ID)
     output:
@@ -236,12 +273,15 @@ process mosaic {
 
     script:
     """
-    gdal_merge.py -o ${name}-mosaic.tif -co INTERLEAVE=BAND *.tif 
+    gdal_merge -o ${name}-mosaic.tif -co INTERLEAVE=BAND *.tif 
     """
 
 }
 
+
 process layerstack {
+
+    label 'gdal'
 
     input:
         tuple path(bands), val(ID)

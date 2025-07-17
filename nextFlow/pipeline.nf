@@ -1,24 +1,25 @@
 #!usr/bin/env nextflow
 nextflow.enable.dsl=2
 
-include{ unzip } from './modules/s2processing.nf'
-include{ translate_blue } from './modules/s2processing.nf'
-include{ translate_green } from './modules/s2processing.nf'
-include{ translate_red } from './modules/s2processing.nf'
-include{ translate_nir2 } from './modules/s2processing.nf'
-include{ emit_nir; emit_re1; emit_re2; emit_re3 } from './modules/s2processing.nf'
-include{ emit_swir1; emit_swir2 } from './modules/s2processing.nf'
-include{ rescale } from './modules/s2processing.nf'
-include{ ndvi } from './modules/s2processing.nf'
-include{ mask_ndvi } from './modules/s2processing.nf'
-include{ layerstack } from './modules/s2processing.nf'
-include{ composite } from './modules/s2processing.nf'
-include{ generate_parameters } from './modules/s2processing.nf'
-include{ split_parameters } from './modules/s2processing.nf'
-include{ simulate_rtm } from './modules/s2processing.nf'
-include{ resample_simulation } from './modules/s2processing.nf'
-include{ merge_simulations } from './modules/s2processing.nf'
-include{ invert_rtm } from './modules/s2processing.nf'
+include{ unzip } from './modules/sentinel2-processing1.nf'
+include{ translate_blue } from './modules/sentinel2-processing1.nf'
+include{ translate_green } from './modules/sentinel2-processing1.nf'
+include{ translate_red } from './modules/sentinel2-processing1.nf'
+include{ translate_nir2 } from './modules/sentinel2-processing1.nf'
+include{ emit_nir; emit_re1; emit_re2; emit_re3 } from './modules/sentinel2-processing1.nf'
+include{ emit_swir1; emit_swir2 } from './modules/sentinel2-processing1.nf'
+include{ rescale } from './modules/sentinel2-processing1.nf'
+include{ warp } from './modules/sentinel2-processing1.nf'
+include{ ndvi } from './modules/sentinel2-processing1.nf'
+include{ mask_ndvi } from './modules/sentinel2-processing1.nf'
+include{ layerstack } from './modules/sentinel2-processing1.nf'
+include{ composite } from './modules/sentinel2-processing1.nf'
+include{ generate_parameters } from './modules/sentinel2-processing1.nf'
+include{ split_parameters } from './modules/sentinel2-processing1.nf'
+include{ simulate_rtm } from './modules/sentinel2-processing1.nf'
+include{ resample_simulation } from './modules/sentinel2-processing1.nf'
+include{ merge_simulations } from './modules/sentinel2-processing1.nf'
+include{ invert_rtm } from './modules/sentinel2-processing1.nf'
 
 workflow {
 
@@ -30,6 +31,7 @@ workflow {
     | (translate_blue & translate_green & translate_red & translate_nir2 & emit_re1 & emit_re2 & emit_re3 & emit_nir & emit_swir1 & emit_swir2)
     | mix
     | rescale
+    | warp
 
     composites = allbands
     | filter { tuple -> tuple[0].name.contains('red') || tuple[0].name.contains('nir2') }

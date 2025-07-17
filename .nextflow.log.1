@@ -1,0 +1,14 @@
+Jun-17 07:35:06.668 [main] DEBUG nextflow.cli.Launcher - $> nextflow run -resume -c pipeline.config pipeline.nf
+Jun-17 07:35:06.878 [main] DEBUG nextflow.cli.CmdRun - N E X T F L O W  ~  version 24.10.5
+Jun-17 07:35:06.919 [main] DEBUG nextflow.plugin.PluginsFacade - Setting up plugin manager > mode=prod; embedded=false; plugins-dir=/home/eocps011/clumsycow/.nextflow/plugins; core-plugins: nf-amazon@2.9.2,nf-azure@1.10.2,nf-cloudcache@0.4.2,nf-codecommit@0.2.2,nf-console@1.1.4,nf-google@1.15.4,nf-tower@1.9.3,nf-wave@1.7.4
+Jun-17 07:35:07.011 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Enabled plugins: []
+Jun-17 07:35:07.024 [main] INFO  o.pf4j.DefaultPluginStatusProvider - Disabled plugins: []
+Jun-17 07:35:07.033 [main] INFO  org.pf4j.DefaultPluginManager - PF4J version 3.12.0 in 'deployment' mode
+Jun-17 07:35:07.087 [main] INFO  org.pf4j.AbstractPluginManager - No plugins
+Jun-17 07:35:07.575 [main] DEBUG nextflow.scm.ProviderConfig - Using SCM config path: /home/eocps011/clumsycow/.nextflow/scm
+Jun-17 07:35:07.601 [main] DEBUG nextflow.cli.Launcher - Operation aborted
+nextflow.exception.AbortOperationException: Cannot find script file: pipeline.nf
+	at nextflow.cli.CmdRun.getScriptFile(CmdRun.groovy:536)
+	at nextflow.cli.CmdRun.run(CmdRun.groovy:325)
+	at nextflow.cli.Launcher.run(Launcher.groovy:503)
+	at nextflow.cli.Launcher.main(Launcher.groovy:658)
