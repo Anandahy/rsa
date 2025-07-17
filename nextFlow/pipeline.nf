@@ -1,25 +1,28 @@
 #!usr/bin/env nextflow
 nextflow.enable.dsl=2
 
-include{ unzip } from './modules/sentinel2-processing1.nf'
-include{ translate_blue } from './modules/sentinel2-processing1.nf'
-include{ translate_green } from './modules/sentinel2-processing1.nf'
-include{ translate_red } from './modules/sentinel2-processing1.nf'
-include{ translate_nir2 } from './modules/sentinel2-processing1.nf'
-include{ emit_nir; emit_re1; emit_re2; emit_re3 } from './modules/sentinel2-processing1.nf'
-include{ emit_swir1; emit_swir2 } from './modules/sentinel2-processing1.nf'
-include{ rescale } from './modules/sentinel2-processing1.nf'
-include{ warp } from './modules/sentinel2-processing1.nf'
-include{ ndvi } from './modules/sentinel2-processing1.nf'
-include{ mask_ndvi } from './modules/sentinel2-processing1.nf'
-include{ layerstack } from './modules/sentinel2-processing1.nf'
-include{ composite } from './modules/sentinel2-processing1.nf'
-include{ generate_parameters } from './modules/sentinel2-processing1.nf'
-include{ split_parameters } from './modules/sentinel2-processing1.nf'
-include{ simulate_rtm } from './modules/sentinel2-processing1.nf'
-include{ resample_simulation } from './modules/sentinel2-processing1.nf'
-include{ merge_simulations } from './modules/sentinel2-processing1.nf'
-include{ invert_rtm } from './modules/sentinel2-processing1.nf'
+//include{ unzip } from './modules/sentinel2-processing.nf'
+include{ translate_blue } from './modules/sentinel2-processing.nf'
+include{ translate_green } from './modules/sentinel2-processing.nf'
+include{ translate_red } from './modules/sentinel2-processing.nf'
+include{ translate_nir2 } from './modules/sentinel2-processing.nf'
+include{ emit_nir; emit_re1; emit_re2; emit_re3 } from './modules/sentinel2-processing.nf'
+include{ emit_swir1; emit_swir2 } from './modules/sentinel2-processing.nf'
+include{ layerstack } from './modules/sentinel2-processing.nf'
+include{ rescale } from './modules/sentinel2-processing.nf'
+include{ warp } from './modules/sentinel2-processing.nf'
+include{ ndvi } from './modules/sentinel2-processing.nf'
+include{ mask_ndvi } from './modules/sentinel2-processing.nf'
+
+include{ composite } from './modules/sentinel2-processing.nf'
+include{ mosaic } from './modules/sentinel2-processing.nf'
+
+include{ generate_parameters } from './modules/rtm-inversion.nf'
+include{ split_parameters } from './modules/rtm-inversion.nf'
+include{ simulate_rtm } from './modules/rtm-inversion.nf'
+include{ resample_simulation } from './modules/rtm-inversion.nf'
+include{ merge_simulations } from './modules/rtm-inversion.nf'
+include{ invert_rtm } from './modules/rtm-inversion.nf'
 
 workflow {
 

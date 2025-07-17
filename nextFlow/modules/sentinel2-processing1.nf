@@ -83,8 +83,8 @@ process translate_nir2{
 
     script:
     """
-    IR2=`find -L "$safe" -name '*B8A_20m.jp2'`
-    gdal_translate -tr 20 20 -r 'average' \$IR2 ir2.tif
+    NIR2=`find -L "$safe" -name '*B08_10m.jp2'`
+    gdal_translate -tr 20 20 -r 'average' \$NIR2 nir2.tif
     """
 
 }
@@ -153,11 +153,12 @@ process emit_nir1 {
 
     script:
     """
-    IR1=`find -L "$safe" -name '*B8A_20m.jp2'`
-    cp \$IR1 ir1.tif
+    NIR1=`find -L "$safe" -name '*B8A_20m.jp2'`
+    cp \$NIR1 nir1.tif
     """
 
 }
+
 
 process emit_swir1 {
 
@@ -293,6 +294,6 @@ process layerstack {
     """
     gdal_merge.py -seperate -o ${ID}-stack.tif \
     -co INTERLEAVE=BAND \
-     blue* green* red* re1* re2* re3* ir1* ir2* swir1* swir2* ndvi* ndvi_masked.tif
+     blue* green* red* re1* re2* re3* nir1* nir2* swir1* swir2* ndvi* ndvi_masked.tif
     """
 }
